@@ -20,7 +20,7 @@
 
   /* 背景のランダムネオンアイコン */
   #bg-icons { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-  #bg-icons svg { position: absolute; opacity: 0.55; }
+  #bg-icons svg { display: block; width: 100%; height: 100%; }
 
   header, main, footer { position: relative; z-index: 1; }
 
@@ -313,22 +313,26 @@ function iconSvg(kind, color) {
     square: '<rect x="5" y="5" width="14" height="14" rx="1"/>',
     plus: '<path d="M12 5v14M5 12h14"/>'
   }[kind] || "";
-  return '<svg viewBox="0 0 24 24" ' + s + '>' + inner + '</svg>';
+  return '<svg viewBox="0 0 24 24" style="filter:drop-shadow(0 0 4px ' + color + ') drop-shadow(0 0 10px ' + color + ');" ' + s + '>' + inner + '</svg>';
 }
 (function scatterIcons() {
   const kinds = ["controller", "mouse", "monitor", "pc", "drink", "circle", "cross", "triangle", "square", "plus"];
   const box = document.getElementById("bg-icons");
+  // 6列×5行＝30個。セルごとに1個置いてジッターを加えることで偏りなく散らす
+  const COLS = 6, ROWS = 5;
   let html = "";
-  for (let i = 0; i < 26; i++) {
-    const kind = kinds[Math.floor(Math.random() * kinds.length)];
-    const color = ICON_COLORS[Math.floor(Math.random() * ICON_COLORS.length)];
-    const size = 26 + Math.floor(Math.random() * 46);
-    const left = Math.random() * 96;
-    const top = Math.random() * 96;
-    const rot = Math.floor(Math.random() * 50) - 25;
-    const op = (0.25 + Math.random() * 0.4).toFixed(2);
-    html += '<div style="position:absolute;left:' + left + '%;top:' + top + '%;width:' + size + 'px;height:' + size + 'px;transform:rotate(' + rot + 'deg);opacity:' + op + ';">'
-      + iconSvg(kind, color) + '</div>';
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const kind = kinds[Math.floor(Math.random() * kinds.length)];
+      const color = ICON_COLORS[Math.floor(Math.random() * ICON_COLORS.length)];
+      const size = 22 + Math.floor(Math.random() * 36);
+      const left = ((c + 0.15 + Math.random() * 0.7) / COLS * 100).toFixed(2);
+      const top = ((r + 0.15 + Math.random() * 0.7) / ROWS * 100).toFixed(2);
+      const rot = Math.floor(Math.random() * 90) - 45;
+      const op = (0.55 + Math.random() * 0.4).toFixed(2);
+      html += '<div style="position:absolute;left:' + left + '%;top:' + top + '%;width:' + size + 'px;height:' + size + 'px;transform:rotate(' + rot + 'deg);opacity:' + op + ';">'
+        + iconSvg(kind, color) + '</div>';
+    }
   }
   box.innerHTML = html;
 })();
