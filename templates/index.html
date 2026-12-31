@@ -105,17 +105,21 @@
   .err { font-size: 13px; color: #ff8b8b; padding: 10px 0; }
   .loading { font-size: 13px; color: #8fa8d8; padding: 10px 0; }
 
-  .tabs { display: flex; gap: 6px; margin: 6px 0 8px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 0; margin: 6px 0 8px; flex-wrap: wrap; }
   .tabs button {
-    background: rgba(34, 211, 238, 0.08);
-    color: #a8c8e8;
-    border: 1px solid #2b4a86;
-    border-radius: 999px;
-    padding: 3px 12px;
+    background: rgba(18, 39, 86, 0.88);
+    color: #b9c8ea;
+    border: 1px solid #4d74c9;
+    border-radius: 0;
+    padding: 4px 12px;
     font-size: 13px;
     cursor: pointer;
+    margin-left: -1px;
   }
-  .tabs button.active { background: #22d3ee; color: #06121f; border-color: #22d3ee; font-weight: bold; }
+  .tabs button:first-child { border-radius: 4px 0 0 4px; margin-left: 0; }
+  .tabs button:last-child { border-radius: 0 4px 4px 0; }
+  .tabs button.active { background: #f2f7ff; color: #08142e; border-color: #4d74c9; font-weight: bold; }
+  #streams-tabs button { padding: 6px 12px; }
 
   .pager { display: flex; gap: 6px; justify-content: center; margin-top: auto; padding-top: 12px; flex-wrap: wrap; }
   .pager button {
@@ -132,7 +136,8 @@
   .pager button:disabled { opacity: 0.4; cursor: default; }
 
   /* 配信ランキング */
-  .stream { display: flex; gap: 12px; padding: 8px 0; border-top: 1px solid #1c3260; align-items: flex-start; }
+  .stream { display: flex; gap: 12px; padding: 10px 12px; border-bottom: 1px solid #2b4a8f; align-items: flex-start; flex: 1; min-height: 88px; }
+  .stream:last-child { border-bottom: none; }
   .rank { font-size: 20px; font-weight: bold; color: #5fd6ff; min-width: 30px; text-align: right; padding-top: 2px; }
   .thumb-wrap { position: relative; flex-shrink: 0; }
   .thumb-wrap img.thumb { width: 120px; height: 68px; object-fit: cover; border-radius: 6px; display: block; background: #111; }
@@ -154,7 +159,7 @@
 
   /* Steam新着 */
   .steam-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
-  .game { background: rgba(10, 18, 48, 0.9); border: 1px solid #22386e; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+  .game { background: rgba(18, 39, 86, 0.88); border: 1px solid #2b4a8f; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
   .game img { width: 100%; display: block; aspect-ratio: 460 / 215; object-fit: cover; background: #111; }
   .game .ginfo { padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
   .game .gname { font-size: 14px; font-weight: bold; color: #f2f7ff; }
@@ -167,29 +172,30 @@
   .chip.nojp { color: #7e96c4; }
 
   /* ニュース */
-  .news-item { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid #1c3260; align-items: flex-start; }
+  .news-item { display: flex; gap: 10px; padding: 9px 12px; border-bottom: 1px solid #2b4a8f; align-items: flex-start; }
   .news-item img { width: 96px; height: 54px; object-fit: cover; border-radius: 5px; flex-shrink: 0; background: #111; }
   .news-item .ntitle { font-size: 14px; color: #f2f7ff; }
   .news-item .nsource { font-size: 12px; color: #7e96c4; margin-top: 2px; }
 
   /* 無料配布 */
-  .free-item { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid #1c3260; align-items: flex-start; }
+  .free-item { display: flex; gap: 10px; padding: 9px 12px; border-bottom: 1px solid #2b4a8f; align-items: flex-start; }
   .free-item img { width: 96px; height: 54px; object-fit: cover; border-radius: 5px; flex-shrink: 0; background: #111; }
   .free-item .ftitle { font-size: 14px; color: #f2f7ff; }
   .free-item .fmeta { font-size: 12px; color: #7e96c4; margin-top: 2px; }
   .free-badge { display: inline-block; font-size: 11px; font-weight: bold; background: #22d3ee; color: #06121f; border-radius: 4px; padding: 1px 6px; margin-right: 6px; }
 
   /* クラファン */
-  .cf-item { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid #1c3260; align-items: flex-start; }
+  .cf-item { display: flex; gap: 10px; padding: 9px 12px; border-bottom: 1px solid #2b4a8f; align-items: flex-start; }
   .cf-item img { width: 96px; height: 54px; object-fit: cover; border-radius: 5px; flex-shrink: 0; background: #111; }
   .cf-item .ctitle { font-size: 14px; color: #f2f7ff; }
   .cf-item .cmeta { font-size: 12px; color: #7e96c4; margin-top: 2px; }
   .cf-item .cnum { font-size: 13px; color: #5fd6ff; font-weight: bold; }
   .src-badge { display: inline-block; font-size: 11px; font-weight: bold; border: 1px solid #f472b6; color: #f472b6; border-radius: 4px; padding: 0 6px; margin-right: 6px; }
 
-  /* 下段3パネルはスペース版と同じく1ページ8件・行を伸ばして高さを揃える */
-  #news, #freebies, #crowdfunding { flex: 1; display: flex; flex-direction: column; }
+  /* リストはスペース版と同じ共有コンテナ（角丸12px・1px #2b4a8f・背景 rgba(18,39,86,0.88)）＋行間の区切り線 */
+  #streams, #news, #freebies, #crowdfunding { flex: 1; display: flex; flex-direction: column; border: 1px solid #2b4a8f; border-radius: 12px; background: rgba(18, 39, 86, 0.88); overflow: hidden; }
   .news-item, .free-item, .cf-item { flex: 1; min-height: 76px; }
+  .news-item:last-child, .free-item:last-child, .cf-item:last-child { border-bottom: none; }
 
   footer { text-align: center; color: #7e96c4; font-size: 12px; padding: 8px 20px 28px; }
   footer a { color: #8fd8ff; margin: 0 6px; }
@@ -239,9 +245,10 @@
       <div class="pager" id="streams-pager"></div>
     </section>
     <section id="steam-sec">
-      <h2>Steam新着ゲーム</h2>
-      <div class="updated" id="steam-updated"></div>
-      <div class="tabs" id="steam-tabs"></div>
+      <div class="sec-head">
+        <div class="sec-title"><h2>Steam新着ゲーム</h2><span class="updated" id="steam-updated"></span></div>
+        <div class="tabs" id="steam-tabs"></div>
+      </div>
       <div id="steam"><div class="loading">読み込み中…</div></div>
       <div class="pager" id="steam-pager"></div>
     </section>
@@ -429,7 +436,7 @@ function renderSteam() {
   const el = document.getElementById("steam");
   const d = st.data;
   if (!d) return;
-  document.getElementById("steam-updated").textContent = "更新: " + (d.updated_at || "");
+  document.getElementById("steam-updated").textContent = timeOnly(d.updated_at) + " 更新";
   renderTabs("steam-tabs", [["all", "全部"], ["single", "シングル"], ["multi", "マルチ"]], st.tab, v => {
     st.tab = v; st.page = 1; renderSteam();
   });
