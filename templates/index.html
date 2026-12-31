@@ -172,25 +172,30 @@
   .chip.nojp { color: #7e96c4; }
 
   /* ニュース */
-  .news-item { display: flex; gap: 10px; padding: 9px 12px; border-bottom: 1px solid #2b4a8f; align-items: flex-start; }
-  .news-item img { width: 96px; height: 54px; object-fit: cover; border-radius: 5px; flex-shrink: 0; background: #111; }
-  .news-item .ntitle { font-size: 14px; color: #f2f7ff; }
-  .news-item .nsource { font-size: 12px; color: #7e96c4; margin-top: 2px; }
+  .news-item { display: flex; gap: 10px; padding: 8px 12px; border-bottom: 1px solid #2b4a8f; align-items: center; }
+  .news-item img { width: 96px; height: 56px; object-fit: cover; border-radius: 5px; flex-shrink: 0; background: #111; }
+  .news-item .nbody { min-width: 0; flex: 1; }
+  .news-item .nmeta { display: flex; align-items: center; font-size: 12px; }
+  .news-item .ntime { color: #b9c8ea; }
+  .news-item .ntitle { font-size: 14px; font-weight: 500; line-height: 1.375; color: #f2f7ff; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
   /* 無料配布 */
-  .free-item { display: flex; gap: 10px; padding: 9px 12px; border-bottom: 1px solid #2b4a8f; align-items: flex-start; }
+  .free-item { display: flex; gap: 10px; padding: 8px 12px; border-bottom: 1px solid #2b4a8f; align-items: center; }
   .free-item img { width: 96px; height: 54px; object-fit: cover; border-radius: 5px; flex-shrink: 0; background: #111; }
-  .free-item .ftitle { font-size: 14px; color: #f2f7ff; }
-  .free-item .fmeta { font-size: 12px; color: #7e96c4; margin-top: 2px; }
-  .free-badge { display: inline-block; font-size: 11px; font-weight: bold; background: #22d3ee; color: #06121f; border-radius: 4px; padding: 1px 6px; margin-right: 6px; }
+  .free-item .fbody { min-width: 0; flex: 1; }
+  .free-item .fmeta1 { display: flex; align-items: center; font-size: 12px; color: #7e96c4; }
+  .free-item .ftitle { font-size: 14px; font-weight: bold; line-height: 1.375; color: #f2f7ff; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .free-item .fend { font-size: 12px; color: #7e96c4; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* クラファン */
-  .cf-item { display: flex; gap: 10px; padding: 9px 12px; border-bottom: 1px solid #2b4a8f; align-items: flex-start; }
+  .cf-item { display: flex; gap: 10px; padding: 8px 12px; border-bottom: 1px solid #2b4a8f; align-items: center; }
   .cf-item img { width: 96px; height: 54px; object-fit: cover; border-radius: 5px; flex-shrink: 0; background: #111; }
-  .cf-item .ctitle { font-size: 14px; color: #f2f7ff; }
+  .cf-item .cbody { min-width: 0; flex: 1; }
+  .cf-item .cbadge-row { margin-bottom: 2px; }
+  .cf-item .ctitle { font-size: 14px; font-weight: bold; line-height: 1.375; color: #f2f7ff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .cf-item .cmeta { font-size: 12px; color: #7e96c4; margin-top: 2px; }
-  .cf-item .cnum { font-size: 13px; color: #5fd6ff; font-weight: bold; }
-  .src-badge { display: inline-block; font-size: 11px; font-weight: bold; border: 1px solid #f472b6; color: #f472b6; border-radius: 4px; padding: 0 6px; margin-right: 6px; }
+  .cf-item .cnum { font-size: 13px; color: #5fd6ff; font-weight: bold; margin-top: 2px; }
+  .src-badge { display: inline-block; font-size: 11px; font-weight: bold; border: 1px solid #f472b6; color: #f472b6; border-radius: 4px; padding: 1px 6px; margin-right: 6px; }
 
   /* リストはスペース版と同じ共有コンテナ（角丸12px・1px #2b4a8f・背景 rgba(18,39,86,0.88)）＋行間の区切り線 */
   #streams, #news, #freebies, #crowdfunding { flex: 1; display: flex; flex-direction: column; border: 1px solid #2b4a8f; border-radius: 12px; background: rgba(18, 39, 86, 0.88); overflow: hidden; }
@@ -475,6 +480,31 @@ function renderSteam() {
   renderPager("steam-pager", totalPages, page, p => { st.page = p; renderSteam(); });
 }
 
+/* ---------- 発信元ごとのバッジ色 ---------- */
+const SRC_COLORS = {
+  "makuake": "#f472b6",
+  "campfire": "#fb923c",
+  "green funding": "#4ade80",
+  "きびだんご": "#a78bfa",
+  "game*spark": "#22d3ee",
+  "4gamer": "#facc15",
+  "automaton": "#f87171",
+  "ign japan": "#a3e635",
+  "ファミ通": "#fb7185",
+  "epic games store": "#38bdf8",
+  "itch.io": "#e879f9",
+  "gog": "#d8b4fe",
+  "steam": "#e2e8f0"
+};
+function srcColor(name) {
+  const key = String(name || "").trim().toLowerCase();
+  return SRC_COLORS[key] || "#8fd8ff";
+}
+function srcBadge(name) {
+  const c = srcColor(name);
+  return '<span class="src-badge" style="border-color:' + c + ';color:' + c + '">' + esc(name) + '</span>';
+}
+
 /* ---------- ゲームニュース ---------- */
 function renderNews() {
   const st = state.news;
@@ -491,10 +521,13 @@ function renderNews() {
   st.page = page;
   let html = "";
   pageItems.forEach(n => {
+    const timeText = relTime(n.ts) || n.date;
     html += '<div class="news-item">'
       + (n.thumb ? '<a href="' + esc(n.url) + '" target="_blank" rel="noopener"><img src="' + esc(n.thumb) + '" alt="" loading="lazy"></a>' : '')
-      + '<div><div class="ntitle"><a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.title) + '</a></div>'
-      + '<div class="nsource">' + esc(n.source) + ' / ' + esc(relTime(n.ts) || n.date) + '</div></div></div>';
+      + '<div class="nbody"><div class="nmeta">' + srcBadge(n.source)
+      + (timeText ? '<span class="ntime">' + esc(timeText) + '</span>' : '')
+      + '</div>'
+      + '<div class="ntitle"><a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.title) + '</a></div></div></div>';
   });
   el.innerHTML = html;
   renderPager("news-pager", totalPages, page, p => { st.page = p; renderNews(); });
@@ -534,9 +567,11 @@ function renderFree() {
     const play = g.play ? "・" + esc(g.play) : "";
     html += '<div class="free-item">'
       + (g.thumb ? '<a href="' + esc(g.url) + '" target="_blank" rel="noopener"><img src="' + esc(g.thumb) + '" alt="" loading="lazy"></a>' : '')
-      + '<div><div class="ftitle"><span class="free-badge">無料</span><a href="' + esc(g.url) + '" target="_blank" rel="noopener">' + esc(g.title) + '</a></div>'
-      + '<div class="fmeta">' + esc(g.source) + (g.worth ? ' / 通常 ' + esc(g.worth) : '') + '</div>'
-      + '<div class="fmeta">' + endText + play + '</div></div></div>';
+      + '<div class="fbody"><div class="fmeta1">' + srcBadge(g.source)
+      + (g.worth ? '<span>通常 ' + esc(g.worth) + '</span>' : '')
+      + '</div>'
+      + '<div class="ftitle"><a href="' + esc(g.url) + '" target="_blank" rel="noopener">' + esc(g.title) + '</a></div>'
+      + '<div class="fend">' + endText + play + '</div></div></div>';
   });
   el.innerHTML = html;
   renderPager("free-pager", totalPages, page, p => { st.page = p; renderFree(); });
@@ -565,7 +600,8 @@ function renderCf() {
     const meta2 = [sup, days].filter(Boolean).join("・");
     html += '<div class="cf-item">'
       + (c.image ? '<a href="' + esc(c.url) + '" target="_blank" rel="noopener"><img src="' + esc(c.image) + '" alt="" loading="lazy"></a>' : '')
-      + '<div><div class="ctitle"><span class="src-badge">' + esc(c.source) + '</span><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.title) + '</a></div>'
+      + '<div class="cbody"><div class="cbadge-row">' + srcBadge(c.source) + '</div>'
+      + '<div class="ctitle"><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.title) + '</a></div>'
       + '<div class="cnum">' + [pct, amount].filter(Boolean).join(" / ") + '</div>'
       + (meta2 ? '<div class="cmeta">' + meta2 + '</div>' : '')
       + '</div></div>';
