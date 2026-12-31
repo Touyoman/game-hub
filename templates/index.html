@@ -30,26 +30,37 @@
     align-items: center;
     padding: 18px 20px 10px;
   }
-  header .h-left { color: #8fa8d8; font-size: 12px; }
-  header h1 {
+  .h-title { display: flex; align-items: stretch; gap: 14px; }
+  .title-bar {
+    width: 6px;
+    background: linear-gradient(180deg, #38e1ff, #ff5fd6 55%, #ff5fd6);
+    border-radius: 3px;
+    box-shadow: 0 0 16px rgba(56, 225, 255, 0.55);
+  }
+  .title-text h1 {
     font-size: 34px;
-    letter-spacing: 10px;
-    text-align: center;
+    letter-spacing: 0.32em;
     color: #f2f7ff;
-    text-shadow: 0 0 18px rgba(34, 211, 238, 0.8), 0 0 42px rgba(244, 114, 182, 0.45);
+    text-shadow: 0 0 18px rgba(56, 225, 255, 0.8), 0 0 42px rgba(255, 95, 214, 0.45);
+    line-height: 1.1;
   }
-  header .h-right { text-align: right; }
+  .subtitle { font-size: 13px; color: #b9c8ea; font-weight: bold; margin-top: 4px; }
+  .subtitle .dot { color: #e0231a; margin-right: 6px; }
+  header .h-right { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
   #refresh-btn {
-    background: rgba(13, 27, 62, 0.9);
-    color: #bff3ff;
-    border: 1px solid #22d3ee;
-    border-radius: 8px;
-    padding: 7px 16px;
+    background: #ff5fd6;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 18px;
     font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 0.1em;
     cursor: pointer;
+    box-shadow: 0 0 14px rgba(255, 95, 214, 0.55);
   }
-  #refresh-btn:hover { background: rgba(34, 211, 238, 0.25); }
-  .updated-line { font-size: 12px; color: #8fa8d8; margin-top: 4px; }
+  #refresh-btn:hover { filter: brightness(1.15); }
+  .updated-line { font-size: 12px; color: #8fa8d8; white-space: nowrap; }
 
   main { padding: 8px 20px 24px; max-width: 1560px; margin: 0 auto; }
   .row-top { display: grid; grid-template-columns: 2fr 3fr; gap: 16px; }
@@ -58,19 +69,37 @@
 
   section {
     background: rgba(13, 27, 62, 0.88);
-    border: 1px solid #22386e;
+    border: 1px solid #4d74c9;
     border-radius: 12px;
     padding: 14px 16px 12px;
     position: relative;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
   }
   section::before {
     content: "";
     position: absolute;
-    top: 0; left: 0; right: 0; height: 3px;
-    background: linear-gradient(90deg, #22d3ee, #f472b6);
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, #38e1ff, #ff5fd6);
   }
   section h2 { font-size: 18px; color: #d6ecff; margin-bottom: 2px; }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #22386e; flex-wrap: wrap; }
+  .sec-title { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .sec-title h2 { margin-bottom: 0; white-space: nowrap; }
+  .sec-title h2::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 20px;
+    margin-right: 8px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #38e1ff, #ff5fd6);
+    vertical-align: -3px;
+  }
+  .sec-head .updated { margin-bottom: 0; white-space: nowrap; }
+  .sec-head .tabs { margin: 0; }
   .updated { font-size: 12px; color: #7e96c4; margin-bottom: 8px; }
   .note { font-size: 13px; color: #e8a33d; padding: 10px 0; }
   .err { font-size: 13px; color: #ff8b8b; padding: 10px 0; }
@@ -88,7 +117,7 @@
   }
   .tabs button.active { background: #22d3ee; color: #06121f; border-color: #22d3ee; font-weight: bold; }
 
-  .pager { display: flex; gap: 6px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+  .pager { display: flex; gap: 6px; justify-content: center; margin-top: auto; padding-top: 12px; flex-wrap: wrap; }
   .pager button {
     background: rgba(34, 211, 238, 0.08);
     color: #a8c8e8;
@@ -158,6 +187,10 @@
   .cf-item .cnum { font-size: 13px; color: #5fd6ff; font-weight: bold; }
   .src-badge { display: inline-block; font-size: 11px; font-weight: bold; border: 1px solid #f472b6; color: #f472b6; border-radius: 4px; padding: 0 6px; margin-right: 6px; }
 
+  /* 下段3パネルはスペース版と同じく1ページ8件・行を伸ばして高さを揃える */
+  #news, #freebies, #crowdfunding { flex: 1; display: flex; flex-direction: column; }
+  .news-item, .free-item, .cf-item { flex: 1; min-height: 76px; }
+
   footer { text-align: center; color: #7e96c4; font-size: 12px; padding: 8px 20px 28px; }
   footer a { color: #8fd8ff; margin: 0 6px; }
 
@@ -169,27 +202,39 @@
   @media (max-width: 760px) {
     .row-bottom-right { grid-template-columns: 1fr; }
     .steam-grid { grid-template-columns: 1fr; }
-    header h1 { font-size: 26px; letter-spacing: 6px; }
+    .title-text h1 { font-size: 26px; letter-spacing: 6px; }
     .thumb-wrap img.thumb { width: 120px; height: 68px; }
+    .updated-line { display: none; }
+  }
+  @media (min-width: 1280px) {
+    /* スペース版と同じく、xl幅では無料配布の更新時刻を隠してヘッダーの折返しを防ぐ */
+    #free-updated { display: none; }
   }
 </style>
 </head>
 <body>
 <div id="bg-icons"></div>
 <header>
-  <div class="h-left">今の配信・新着・ニュース</div>
-  <h1>HIDEOUT</h1>
+  <div class="h-left"></div>
+  <div class="h-title">
+    <span class="title-bar"></span>
+    <div class="title-text">
+      <h1>HIDEOUT</h1>
+      <div class="subtitle"><span class="dot">●</span>今の配信・新着・ニュース</div>
+    </div>
+  </div>
   <div class="h-right">
+    <span class="updated-line" id="header-updated"></span>
     <button id="refresh-btn" type="button">更新</button>
-    <div class="updated-line" id="header-updated"></div>
   </div>
 </header>
 <main>
   <div class="row-top">
     <section id="streams-sec">
-      <h2>配信ランキング（視聴者数順）</h2>
-      <div class="updated" id="streams-updated"></div>
-      <div class="tabs" id="streams-tabs"></div>
+      <div class="sec-head">
+        <div class="sec-title"><h2>配信ランキング</h2><span class="updated" id="streams-updated"></span></div>
+        <div class="tabs" id="streams-tabs"></div>
+      </div>
       <div id="streams"><div class="loading">読み込み中…</div></div>
       <div class="pager" id="streams-pager"></div>
     </section>
@@ -203,22 +248,25 @@
   </div>
   <div class="row-bottom">
     <section id="news-sec">
-      <h2>ゲームニュース</h2>
-      <div class="updated" id="news-updated"></div>
+      <div class="sec-head">
+        <div class="sec-title"><h2>ゲームニュース</h2><span class="updated" id="news-updated"></span></div>
+      </div>
       <div id="news"><div class="loading">読み込み中…</div></div>
       <div class="pager" id="news-pager"></div>
     </section>
     <div class="row-bottom-right">
       <section id="free-sec">
-        <h2>無料配布ゲーム</h2>
-        <div class="updated" id="free-updated"></div>
-        <div class="tabs" id="free-tabs"></div>
+        <div class="sec-head">
+          <div class="sec-title"><h2>無料配布ゲーム</h2><span class="updated" id="free-updated"></span></div>
+          <div class="tabs" id="free-tabs"></div>
+        </div>
         <div id="freebies"><div class="loading">読み込み中…</div></div>
         <div class="pager" id="free-pager"></div>
       </section>
       <section id="cf-sec">
-        <h2>ゲーミング・PC周りクラファン</h2>
-        <div class="updated" id="cf-updated"></div>
+        <div class="sec-head">
+          <div class="sec-title"><h2>ゲーミング・PC周りクラファン</h2><span class="updated" id="cf-updated"></span></div>
+        </div>
         <div id="crowdfunding"><div class="loading">読み込み中…</div></div>
         <div class="pager" id="cf-pager"></div>
       </section>
@@ -283,6 +331,11 @@ function relTime(ts){
   if (diff < 1440) return Math.floor(diff / 60) + "時間前";
   return Math.floor(diff / 1440) + "日前";
 }
+function timeOnly(ts) {
+  if (!ts) return "";
+  const parts = String(ts).split(" ");
+  return parts.length > 1 ? parts[1] : ts;
+}
 
 const MAX_PAGES = 5;
 const state = {
@@ -335,8 +388,8 @@ function renderStreams() {
   const el = document.getElementById("streams");
   const d = st.data;
   if (!d) return;
-  document.getElementById("streams-updated").textContent = "更新: " + (d.updated_at || "");
-  document.getElementById("header-updated").textContent = "配信 " + (d.updated_at || "") + " 更新";
+  document.getElementById("streams-updated").textContent = timeOnly(d.updated_at) + " 更新";
+  document.getElementById("header-updated").textContent = "配信 " + timeOnly(d.updated_at) + " 更新";
   renderTabs("streams-tabs", [["all", "全部"], ["YouTube", "YouTube"], ["Twitch", "Twitch"]], st.tab, v => {
     st.tab = v; st.page = 1; renderStreams();
   });
@@ -421,7 +474,7 @@ function renderNews() {
   const el = document.getElementById("news");
   const d = st.data;
   if (!d) return;
-  document.getElementById("news-updated").textContent = "更新: " + (d.updated_at || "");
+  document.getElementById("news-updated").textContent = timeOnly(d.updated_at) + " 更新";
   if (d.status === "error" || !d.items.length) {
     el.innerHTML = '<div class="err">取得できませんでした（' + esc(d.updated_at || "") + '）</div>';
     renderPager("news-pager", 0, 1, () => {});
@@ -446,7 +499,7 @@ function renderFree() {
   const el = document.getElementById("freebies");
   const d = st.data;
   if (!d) return;
-  document.getElementById("free-updated").textContent = "更新: " + (d.updated_at || "");
+  document.getElementById("free-updated").textContent = timeOnly(d.updated_at) + " 更新";
   renderTabs("free-tabs", [["all", "全部"], ["single", "シングル"], ["multi", "マルチ"]], st.tab, v => {
     st.tab = v; st.page = 1; renderFree();
   });
@@ -488,7 +541,7 @@ function renderCf() {
   const el = document.getElementById("crowdfunding");
   const d = st.data;
   if (!d) return;
-  document.getElementById("cf-updated").textContent = "更新: " + (d.updated_at || "");
+  document.getElementById("cf-updated").textContent = timeOnly(d.updated_at) + " 更新";
   if (d.status === "error" || !d.items.length) {
     el.innerHTML = '<div class="err">取得できませんでした（' + esc(d.updated_at || "") + '）</div>';
     renderPager("cf-pager", 0, 1, () => {});
