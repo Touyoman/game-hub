@@ -1,6 +1,6 @@
 """HIDEOUT - ゲームハブ Railway版 (Flask)
 
-陽塔のためのゲーム情報まとめサイト。スペース版（HIDEOUT）と同等の内容を
+ゲーム情報まとめサイト。スペース版（HIDEOUT）と同等の内容を
 Railwayで公開するためのFlaskアプリ。開けば知りたい情報が一画面で見れる。
 
 セクション（スペース版と同等）:
@@ -73,7 +73,7 @@ def _num(text):
 
 
 # ---------- 配信ランキング (ikioi-ranking.com) ----------
-# 配信データは陽塔が挙げた ikioi-ranking.com から取る。Twitch・YouTubeの
+# 配信データは ikioi-ranking.com から取る。Twitch・YouTubeの
 # 公式APIキーは不要。各プラットフォームのランキングページ（/v/youtube、
 # /v/twitch）は200件ずつ div.livebox に入っている。
 IKIOI = "https://ikioi-ranking.com"
