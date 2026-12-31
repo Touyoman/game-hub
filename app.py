@@ -54,6 +54,20 @@ def cache_set(key, data):
         _cache[key] = {"at": time.time(), "data": data}
 
 
+# ---------- セクション単位の取得ガード ----------
+# 同じセクションの取得が重ならないよう、セクションごとにロックを取る。
+# ユーザーのリクエストと裏更新のどちらもこのラッパーを通る。
+_section_locks = {
+    name: threading.Lock()
+    for name in ("streams", "steam", "news", "freebies", "crowdfunding")
+}
+
+
+def _fetch_guarded(name, fn):
+    with _section_locks[name]:
+        return fn()
+
+
 def now_jst_str():
     return datetime.now(JST).strftime("%Y-%m-%d %H:%M")
 
@@ -876,6 +890,65 @@ def fetch_pc():
     return result
 
 
+# ---------- 裏で自動更新 ----------
+# ユーザーのリクエストを待たずに、裏スレッドで各セクションの
+# キャッシュを温めておく。キャッシュ切れのタイミングで開いても、
+# 取得待ちでブロックされにくくなる。起動直後の最初の1回も裏で
+# 始めるので、サーバーの起動はブロックしない。
+# キャッシュはプロセスごとのメモリ辞書のため、gunicornの各
+# ワーカーが自分のキャッシュと自分の更新スレッドを持つ。
+_REFRESH_TARGETS = [
+    ("streams", fetch_streams),
+    ("steam", fetch_steam),
+    ("news", fetch_news),
+    ("freebies", fetch_freebies),
+    ("crowdfunding", fetch_crowdfunding),
+]
+
+
+def _refresh_one(name, fn):
+    try:
+        _fetch_guarded(name, fn)
+    except Exception as e:
+        print(f"[refresh] {name}: {e}", flush=True)
+
+
+def _refresh_all():
+    with ThreadPoolExecutor(max_workers=5) as ex:
+        futs = [ex.submit(_refresh_one, name, fn) for name, fn in _REFRESH_TARGETS]
+        for f in futs:
+            try:
+                f.result()
+            except Exception:
+                pass
+
+
+def _refresh_loop():
+    while True:
+        try:
+            _refresh_all()
+        except Exception as e:
+            print(f"[refresh] loop: {e}", flush=True)
+        time.sleep(60)
+
+
+_refresher_started = False
+_refresher_lock = threading.Lock()
+
+
+def start_refresher():
+    """裏更新スレッドを1回だけ起動する。ブロックしない。"""
+    global _refresher_started
+    with _refresher_lock:
+        if _refresher_started:
+            return
+        _refresher_started = True
+    threading.Thread(target=_refresh_loop, daemon=True, name="cache-refresher").start()
+
+
+start_refresher()
+
+
 # ---------- ルート ----------
 @app.route("/")
 def index():
@@ -884,27 +957,27 @@ def index():
 
 @app.route("/api/streams")
 def api_streams():
-    return jsonify(fetch_streams())
+    return jsonify(_fetch_guarded("streams", fetch_streams))
 
 
 @app.route("/api/steam")
 def api_steam():
-    return jsonify(fetch_steam())
+    return jsonify(_fetch_guarded("steam", fetch_steam))
 
 
 @app.route("/api/news")
 def api_news():
-    return jsonify(fetch_news())
+    return jsonify(_fetch_guarded("news", fetch_news))
 
 
 @app.route("/api/freebies")
 def api_freebies():
-    return jsonify(fetch_freebies())
+    return jsonify(_fetch_guarded("freebies", fetch_freebies))
 
 
 @app.route("/api/crowdfunding")
 def api_crowdfunding():
-    return jsonify(fetch_crowdfunding())
+    return jsonify(_fetch_guarded("crowdfunding", fetch_crowdfunding))
 
 
 @app.route("/api/pc")
