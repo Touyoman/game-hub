@@ -211,8 +211,17 @@
     .row-bottom-right { grid-template-columns: 1fr; }
     .steam-grid { grid-template-columns: 1fr; }
     .title-text h1 { font-size: 26px; letter-spacing: 6px; }
-    .thumb-wrap img.thumb { width: 120px; height: 68px; }
     .updated-line { display: none; }
+    main { padding: 8px 10px 24px; }
+    section { padding: 12px 12px 10px; }
+    /* 配信ランキング：狭い画面で中央の文字欄が潰れないよう行を細身にする */
+    .stream { gap: 8px; padding: 8px 10px; min-height: 76px; }
+    .rank { min-width: 20px; font-size: 17px; }
+    .thumb-wrap img.thumb { width: 88px; height: 50px; }
+    .thumb-wrap img.avatar { width: 24px; height: 24px; }
+    .stream .vcol { min-width: 58px; }
+    .stream .vcol .vnum { font-size: 14px; }
+    .stream .badge { padding: 1px 4px; margin-right: 4px; }
   }
   @media (min-width: 1280px) {
     /* スペース版と同じく、xl幅では無料配布の更新時刻を隠してヘッダーの折返しを防ぐ */
