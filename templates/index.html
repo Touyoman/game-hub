@@ -103,20 +103,22 @@
   .pager button:disabled { opacity: 0.4; cursor: default; }
 
   /* 配信ランキング */
-  .stream { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid #1c3260; align-items: flex-start; }
+  .stream { display: flex; gap: 12px; padding: 8px 0; border-top: 1px solid #1c3260; align-items: flex-start; }
   .rank { font-size: 20px; font-weight: bold; color: #5fd6ff; min-width: 30px; text-align: right; padding-top: 2px; }
   .thumb-wrap { position: relative; flex-shrink: 0; }
-  .thumb-wrap img.thumb { width: 160px; height: 90px; object-fit: cover; border-radius: 6px; display: block; background: #111; }
+  .thumb-wrap img.thumb { width: 120px; height: 68px; object-fit: cover; border-radius: 6px; display: block; background: #111; }
   .thumb-wrap img.avatar {
     position: absolute; left: -6px; bottom: -6px;
-    width: 34px; height: 34px; border-radius: 50%;
+    width: 28px; height: 28px; border-radius: 50%;
     border: 2px solid #22d3ee; background: #0a1230; object-fit: cover;
   }
-  .stream .info { min-width: 0; }
-  .stream .title { font-size: 15px; font-weight: bold; color: #f2f7ff; }
-  .stream .meta { font-size: 13px; color: #a8c8e8; margin-top: 2px; }
-  .stream .viewers { font-size: 13px; color: #5fd6ff; font-weight: bold; }
-  .stream .elapsed { font-size: 12px; color: #7e96c4; }
+  .stream .info { min-width: 0; flex: 1; }
+  .stream .user { font-size: 14px; font-weight: bold; color: #f2f7ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stream .stitle { font-size: 13px; color: #d6ecff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .stream .meta2 { font-size: 12px; color: #7e96c4; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stream .vcol { flex-shrink: 0; text-align: right; align-self: center; min-width: 76px; }
+  .stream .vcol .vnum { font-size: 15px; color: #f472b6; font-weight: bold; }
+  .stream .vcol .vunit { font-size: 11px; color: #f472b6; }
   .badge { display: inline-block; font-size: 11px; font-weight: bold; border-radius: 4px; padding: 1px 6px; margin-right: 6px; vertical-align: 1px; }
   .badge.twitch { background: #6441a5; color: #fff; }
   .badge.youtube { background: #c00; color: #fff; }
@@ -352,17 +354,17 @@ function renderStreams() {
     const rank = (page - 1) * 8 + i + 1;
     const badge = s.platform === "Twitch"
       ? '<span class="badge twitch">Twitch</span>' : '<span class="badge youtube">YouTube</span>';
-    const game = s.game ? " / " + esc(s.game) : "";
-    const elapsed = s.elapsed ? '<span class="elapsed">' + esc(s.elapsed) + '</span> ' : "";
+    const gameElapsed = [s.game, s.elapsed].filter(Boolean).map(esc).join(" ");
     html += '<div class="stream"><div class="rank">' + rank + '</div>'
       + '<div class="thumb-wrap">'
       + (s.thumb ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener"><img class="thumb" src="' + esc(s.thumb) + '" alt="" loading="lazy"></a>' : '')
       + (s.avatar ? '<img class="avatar" src="' + esc(s.avatar) + '" alt="" loading="lazy">' : '')
       + '</div>'
-      + '<div class="info"><div class="title"><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a></div>'
-      + '<div class="meta">' + badge + esc(s.user) + game + '</div>'
-      + '<div class="viewers">' + num(s.viewers) + ' 人視聴中</div>'
-      + '<div class="elapsed">' + elapsed + '</div></div></div>';
+      + '<div class="info"><div class="user">' + badge + esc(s.user) + '</div>'
+      + '<div class="stitle"><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a></div>'
+      + (gameElapsed ? '<div class="meta2">' + gameElapsed + '</div>' : '')
+      + '</div>'
+      + '<div class="vcol"><div class="vnum">' + num(s.viewers) + '</div><div class="vunit">人視聴中</div></div></div>';
   });
   el.innerHTML = html;
   renderPager("streams-pager", totalPages, page, p => { st.page = p; renderStreams(); });
