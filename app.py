@@ -192,6 +192,31 @@ def _play_flags(categories):
     return single, multi
 
 
+# ---------- 性的表現の除外 ----------
+# Steamのcontent_descriptors: 1=一部ヌード・性的表現あり、3=成人向け性的表現、
+# 4=頻繁なヌード・性的表現。2=暴力・ゴア、5=一般的な大人向けは性的表現
+# ではないので対象外（required_ageも成人向けゲームで0のことがあるため使わない）。
+SEXUAL_DESCRIPTOR_IDS = {1, 3, 4}
+SEXUAL_WORDS_JA = ["エロ", "セックス", "アダルト", "18禁", "R18", "ヌード"]
+SEXUAL_WORDS_EN = re.compile(r"\b(sex|porn|hentai|erotic|nsfw|xxx)\b", re.I)
+
+
+def _is_sexual_detail(det):
+    """appdetailsのcontent_descriptorsで性的表現があるか。"""
+    if not det:
+        return False
+    ids = (det.get("content_descriptors") or {}).get("ids") or []
+    return any(i in SEXUAL_DESCRIPTOR_IDS for i in ids)
+
+
+def _is_sexual_text(text):
+    """タイトルや説明文に性的なキーワードがあるか（API情報がない場合の予備）。"""
+    t = text or ""
+    if any(w in t for w in SEXUAL_WORDS_JA):
+        return True
+    return bool(SEXUAL_WORDS_EN.search(t))
+
+
 def steam_app_detail(appid):
     """appdetailsから詳細を取る。失敗時はNone。"""
     try:
@@ -221,13 +246,15 @@ def fetch_steam():
             timeout=TIMEOUT,
         )
         r.raise_for_status()
-        items = r.json().get("new_releases", {}).get("items", [])[:30]
+        items = r.json().get("new_releases", {}).get("items", [])[:40]
     except Exception as e:
         result = section("error", [], f"取得できませんでした（{e}）")
         cache_set("steam", result)
         return result
 
     def enrich(it):
+        if _is_sexual_text(it.get("name", "")):
+            return None
         appid = it["id"]
         price = it.get("final_price", 0)
         if price == 0:
@@ -252,6 +279,8 @@ def fetch_steam():
             "url": f"https://store.steampowered.com/app/{appid}/",
         }
         det = steam_app_detail(appid)
+        if det and (_is_sexual_detail(det) or _is_sexual_text(det.get("short_description", ""))):
+            return None
         if det:
             rd = det.get("release_date", {})
             if rd and rd.get("date"):
@@ -277,6 +306,7 @@ def fetch_steam():
 
     with ThreadPoolExecutor(max_workers=8) as ex:
         games = list(ex.map(enrich, items))
+    games = [g for g in games if g is not None][:30]
     result = section("ok", games)
     cache_set("steam", result)
     return result
@@ -443,15 +473,19 @@ def steam_match_appid(title):
 
 
 def _freebie_play(title):
-    """無料配布ゲームのシングル/マルチ判定。Steamで完全一致したものだけ判定する。"""
+    """無料配布ゲームのシングル/マルチ判定。Steamで完全一致したものだけ判定する。
+    戻り値は (single, multi, sexual)。"""
     appid = steam_match_appid(title)
     if not appid:
-        return None, None
+        return None, None, False
     det = steam_app_detail(appid)
     if not det:
-        return None, None
+        return None, None, False
+    if _is_sexual_detail(det):
+        return None, None, True
     cats = [c.get("description", "") for c in det.get("categories", [])]
-    return _play_flags(cats)
+    s, m = _play_flags(cats)
+    return s, m, False
 
 
 def fetch_freebies():
@@ -474,6 +508,8 @@ def fetch_freebies():
             continue
         title = _clean_giveaway_title(it.get("title", ""))
         if not title:
+            continue
+        if _is_sexual_text(title):
             continue
         end_raw = (it.get("end_date") or "").strip()
         end_dt = None
@@ -499,11 +535,14 @@ def fetch_freebies():
         })
     # 終了が近い順に並べる
     games.sort(key=lambda x: x["_sort"])
-    # シングル/マルチ判定（Steam完全一致のみ）
+    # シングル/マルチ判定（Steam完全一致のみ）＋性的表現の除外
     titles = [g["title"] for g in games]
     with ThreadPoolExecutor(max_workers=8) as ex:
         flags = list(ex.map(_freebie_play, titles))
-    for g, (s, m) in zip(games, flags):
+    kept = []
+    for g, (s, m, sexual) in zip(games, flags):
+        if sexual:
+            continue
         g["single"] = s
         g["multi"] = m
         if s and m:
@@ -515,6 +554,8 @@ def fetch_freebies():
         else:
             g["play"] = ""
         del g["_sort"]
+        kept.append(g)
+    games = kept
     result = section("ok", games)
     cache_set("freebies", result)
     return result
